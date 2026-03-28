@@ -459,11 +459,6 @@
     .status-pill.ok{ color:var(--success); }
     .status-pill.no{ color:var(--danger); }
 
-    .edit-section-title{
-      margin:0 0 12px;
-      font-size:18px;
-    }
-
     @media (max-width: 980px){
       .grid.cols-4, .stats, .grid.cols-3, .split, .grid.cols-2{
         grid-template-columns:1fr;
@@ -630,6 +625,15 @@
           <p>Satın aldığın öğeler burada görünür.</p>
         </div>
         <div class="grid cols-3" id="inventoryGrid"></div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-body">
+            <div class="title-row">
+              <h3>Kullanım Taleplerim</h3>
+            </div>
+            <div class="list" id="useRequestList"></div>
+          </div>
+        </div>
       </section>
 
       <section class="section" id="tradeSection">
@@ -710,6 +714,10 @@
                   <label>Fiyat (NovaCoin)</label>
                   <input type="number" id="productPrice" min="0" step="1" required />
                 </div>
+                <div class="field">
+                  <label>Stok Sayısı</label>
+                  <input type="number" id="productStock" min="0" step="1" value="1" required />
+                </div>
                 <button class="btn" type="submit">Yayınla</button>
               </form>
             </div>
@@ -779,6 +787,11 @@
                   </div>
 
                   <div class="field">
+                    <label>Stok Sayısı</label>
+                    <input type="number" id="editProductStock" min="0" step="1" placeholder="0" />
+                  </div>
+
+                  <div class="field">
                     <label>
                       <input type="checkbox" id="editProductActive" style="width:auto; margin-right:8px">
                       Aktif
@@ -813,6 +826,16 @@
             <div class="list" id="adminRequestList"></div>
           </div>
         </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-body">
+            <div class="title-row">
+              <h3>Kullananlar</h3>
+            </div>
+            <div class="muted small" style="margin-bottom:12px">Buradan kullanıcıya bilgi verebilir, sonra kullanıldı yapıp envanterden kaldırabilirsin.</div>
+            <div class="list" id="adminUseList"></div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -837,6 +860,48 @@
           </div>
           <p class="small">Bu alan yalnızca özel erişim açar.</p>
           <button class="btn" type="submit">Devam Et</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="buyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Satın Alma Onayı</h3>
+        <button class="ghost-btn" id="closeBuyModal">Kapat</button>
+      </div>
+      <div class="modal-body">
+        <p id="buyModalText" class="small" style="font-size:14px; line-height:1.5; margin-top:0">Onaylıyor musun?</p>
+        <div class="row-actions">
+          <button class="btn" id="confirmBuyYes" type="button">Onayla</button>
+          <button class="ghost-btn" id="confirmBuyNo" type="button">Reddet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="useModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Kullanım Talebi</h3>
+        <button class="ghost-btn" id="closeUseModal">Kapat</button>
+      </div>
+      <div class="modal-body">
+        <form class="form" id="useForm">
+          <div class="field">
+            <label>PK XD ismi</label>
+            <input type="text" id="usePkName" required />
+          </div>
+          <div class="field">
+            <label>PK XD ID</label>
+            <input type="text" id="usePkId" required />
+          </div>
+          <p class="small">Kullanım talebi gönderilir.</p>
+          <div class="row-actions">
+            <button class="btn" type="submit">Kullanılıyor</button>
+            <button class="ghost-btn" type="button" id="cancelUseBtn">Reddet</button>
+          </div>
         </form>
       </div>
     </div>
@@ -894,12 +959,17 @@
       store: [],
       inventory: [],
       requests: [],
-      promoCodes: []
+      useRequests: [],
+      promoCodes: [],
+      pendingBuyId: null,
+      pendingUseItem: null
     };
 
     const el = (id) => document.getElementById(id);
     const toastWrap = el("toastWrap");
     const specialModal = el("specialModal");
+    const buyModal = el("buyModal");
+    const useModal = el("useModal");
 
     const userChip = el("userChip");
     const logoutBtn = el("logoutBtn");
@@ -911,6 +981,7 @@
     const editProductName = el("editProductName");
     const editProductDesc = el("editProductDesc");
     const editProductPrice = el("editProductPrice");
+    const editProductStock = el("editProductStock");
     const editProductActive = el("editProductActive");
     const saveEditedProduct = el("saveEditedProduct");
     const resetEditedProduct = el("resetEditedProduct");
@@ -982,6 +1053,9 @@
       if (s === "rejected") return "reddedildi";
       if (s === "onaylandı") return "onaylandı";
       if (s === "reddedildi") return "reddedildi";
+      if (s === "bilgi verildi") return "bilgi verildi";
+      if (s === "kullanılıyor") return "kullanılıyor";
+      if (s === "kullanıldı") return "kullanıldı";
       return s || "bekliyor";
     }
 
@@ -990,6 +1064,14 @@
       el("inventoryCount").textContent = state.inventory.length;
       el("requestCount").textContent = state.requests.filter(r => r.uid === state.user?.uid).length;
       el("statusValue").textContent = state.user ? "Aktif" : "Hazır";
+    }
+
+    function getUseRequestForInventory(inventoryId){
+      return state.useRequests.find(r =>
+        r.inventoryId === inventoryId &&
+        r.uid === state.user?.uid &&
+        String(r.status || "").toLowerCase() !== "kullanıldı"
+      ) || null;
     }
 
     function renderStore(){
@@ -1001,7 +1083,8 @@
       }
 
       wrap.innerHTML = state.store.map(item => {
-        const canBuy = state.profile && (state.profile.balance ?? 0) >= (item.price ?? 0);
+        const stock = Number(item.stock ?? 0);
+        const canBuy = state.profile && (state.profile.balance ?? 0) >= (item.price ?? 0) && stock > 0;
         return `
           <div class="card">
             <div class="card-body">
@@ -1012,6 +1095,7 @@
               </div>
               <p>${escapeHtml(item.description)}</p>
               <div class="row-actions">
+                <span class="status-pill ${stock > 0 ? "ok" : "no"}">Stok: ${stock}</span>
                 <button class="btn" data-buy="${item.id}" ${!state.user || !canBuy ? "disabled" : ""}>Satın Al</button>
               </div>
             </div>
@@ -1020,7 +1104,7 @@
       }).join("");
 
       wrap.querySelectorAll("[data-buy]").forEach(btn => {
-        btn.addEventListener("click", () => buyItem(btn.dataset.buy));
+        btn.addEventListener("click", () => openBuyConfirm(btn.dataset.buy));
       });
     }
 
@@ -1032,18 +1116,30 @@
         return;
       }
 
-      wrap.innerHTML = state.inventory.map(item => `
-        <div class="card">
-          <div class="card-body">
-            <img class="thumb" src="${escapeHtml(item.imageUrl || "https://placehold.co/800x500?text=Pk+Xd+Store")}" alt="">
-            <div class="item-head">
-              <h4>${escapeHtml(item.name)}</h4>
-              <span class="status-pill ok">Sende</span>
+      wrap.innerHTML = state.inventory.map(item => {
+        const useReq = getUseRequestForInventory(item.id);
+        const useLabel = useReq ? translateStatus(useReq.status || "kullanılıyor") : "Kullan";
+        const useDisabled = !!useReq;
+        return `
+          <div class="card">
+            <div class="card-body">
+              <img class="thumb" src="${escapeHtml(item.imageUrl || "https://placehold.co/800x500?text=Pk+Xd+Store")}" alt="">
+              <div class="item-head">
+                <h4>${escapeHtml(item.name)}</h4>
+                <span class="status-pill ok">Sende</span>
+              </div>
+              <p>${escapeHtml(item.description)}</p>
+              <div class="row-actions">
+                <button class="btn" data-use="${item.id}" ${useDisabled ? "disabled" : ""}>${useLabel}</button>
+              </div>
             </div>
-            <p>${escapeHtml(item.description)}</p>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("[data-use]").forEach(btn => {
+        btn.addEventListener("click", () => openUseModal(btn.dataset.use));
+      });
     }
 
     function renderRequests(){
@@ -1073,6 +1169,35 @@
 
       wrap.querySelectorAll("[data-delete-request]").forEach(btn => {
         btn.addEventListener("click", () => deleteRequest(btn.dataset.deleteRequest));
+      });
+    }
+
+    function renderUseRequests(){
+      const wrap = el("useRequestList");
+      const mine = state.useRequests.filter(x => x.uid === state.user?.uid);
+
+      if (!mine.length) {
+        wrap.innerHTML = `<div class="muted">Kullanım talebi yok.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = mine.map(r => `
+        <div class="item">
+          <div class="item-head">
+            <h4>${escapeHtml(r.itemName || "Ürün")}</h4>
+            <span class="status-pill">${escapeHtml(translateStatus(r.status || "kullanılıyor"))}</span>
+          </div>
+          <p>PK XD Adı: ${escapeHtml(r.pkName || "-")}</p>
+          <p>PK XD ID: ${escapeHtml(r.pkId || "-")}</p>
+          <p>${escapeHtml(r.adminMessage || "İşlem bekliyor.")}</p>
+          <div class="row-actions">
+            <button class="ghost-btn" data-delete-use="${r.id}">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-delete-use]").forEach(btn => {
+        btn.addEventListener("click", () => deleteUseRequest(btn.dataset.deleteUse));
       });
     }
 
@@ -1120,27 +1245,6 @@
       });
     }
 
-    function renderEditProductSelect(){
-      const current = editProductSelect.value;
-      editProductSelect.innerHTML = `<option value="">Ürün seç</option>` + state.store.map(item => `
-        <option value="${item.id}">${escapeHtml(item.name || "Ürün")}</option>
-      `).join("");
-      if (current && state.store.some(x => x.id === current)) {
-        editProductSelect.value = current;
-      }
-    }
-
-    function fillEditProductFields(productId){
-      const item = state.store.find(x => x.id === productId);
-      if (!item) return;
-
-      editProductName.value = item.name || "";
-      editProductDesc.value = item.description || "";
-      editProductPrice.value = Number(item.price || 0);
-      editProductActive.checked = item.active !== false;
-      editProductImage.value = "";
-    }
-
     function renderAdminProducts(){
       const wrap = el("adminProductList");
 
@@ -1156,6 +1260,7 @@
             <h4>${escapeHtml(item.name || "Ürün")}</h4>
             <span class="status-pill ${item.active === false ? "no" : "ok"}">${item.active === false ? "pasif" : "aktif"}</span>
           </div>
+          <p>Stok: ${Number(item.stock ?? 0)}</p>
           <p>${escapeHtml(item.description || "")}</p>
           <div class="row-actions">
             <button class="ghost-btn" data-pick-product="${item.id}">Seç</button>
@@ -1233,16 +1338,56 @@
       });
     }
 
+    function renderAdminUses(){
+      const wrap = el("adminUseList");
+      const activeUses = state.useRequests.filter(x => String(x.status || "").toLowerCase() !== "kullanıldı");
+
+      if (!activeUses.length) {
+        wrap.innerHTML = `<div class="muted">Kullanım kaydı yok.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = activeUses.map(r => `
+        <div class="item">
+          <div class="item-head">
+            <h4>${escapeHtml(r.itemName || "Ürün")}</h4>
+            <span class="status-pill">${escapeHtml(translateStatus(r.status || "kullanılıyor"))}</span>
+          </div>
+          <p>Kullanıcı: ${escapeHtml(r.email || r.uid || "-")}</p>
+          <p>PK XD Adı: ${escapeHtml(r.pkName || "-")}</p>
+          <p>PK XD ID: ${escapeHtml(r.pkId || "-")}</p>
+          <p>Durum: ${escapeHtml(translateStatus(r.status || "kullanılıyor"))}</p>
+
+          <div class="field" style="margin-top:12px">
+            <label>Kullanıcıya bilgi</label>
+            <textarea data-use-msg="${r.id}">${escapeHtml(r.adminMessage || "9 saat içinde gelir.")}</textarea>
+          </div>
+
+          <div class="row-actions">
+            <button class="btn" data-send-use-msg="${r.id}">Bilgi Gönder</button>
+            <button class="ghost-btn" data-finish-use="${r.id}">Kullanıldı</button>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-send-use-msg]").forEach(btn => {
+        btn.addEventListener("click", () => sendUseMessage(btn.dataset.sendUseMsg));
+      });
+
+      wrap.querySelectorAll("[data-finish-use]").forEach(btn => {
+        btn.addEventListener("click", () => finishUse(btn.dataset.finishUse));
+      });
+    }
+
     async function loadPublicStore(){
       const qStore = query(collection(db, "petListings"), orderBy("createdAt", "desc"));
       const unsub = onSnapshot(qStore, snap => {
-        state.store = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(item => item.active !== false);
+        state.store = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderStore();
         if (state.isSpecial) {
           renderAdminProducts();
         }
+        renderEditProductSelect();
       }, () => toast("Mağaza verisi okunamadı.", "error"));
       addUnsub(unsub);
     }
@@ -1283,18 +1428,15 @@
         if (state.isSpecial) renderAdminRequests();
       }, () => toast("Talepler okunamadı.", "error"));
       addUnsub(unsubReq);
-    }
 
-    async function loadAdminRequests(){
-      if (!state.user || !state.isSpecial) return;
-      const qReq = query(collection(db, "petRequests"), where("status", "==", "pending"), orderBy("createdAt", "desc"));
-      const unsub = onSnapshot(qReq, snap => {
-        const pending = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const others = state.requests.filter(x => String(x.status || "pending").toLowerCase() !== "pending");
-        state.requests = [...pending, ...others];
-        renderAdminRequests();
-      }, () => toast("Özel alan verisi okunamadı.", "error"));
-      addUnsub(unsub);
+      const useQ = query(collection(db, "useRequests"), orderBy("createdAt", "desc"));
+      const unsubUse = onSnapshot(useQ, snap => {
+        state.useRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderInventory();
+        renderUseRequests();
+        if (state.isSpecial) renderAdminUses();
+      }, () => toast("Kullanım kayıtları okunamadı.", "error"));
+      addUnsub(unsubUse);
     }
 
     async function ensureUserDoc(user, displayName = ""){
@@ -1329,6 +1471,37 @@
       }, { merge: true });
     }
 
+    function openBuyConfirm(itemId){
+      const item = state.store.find(x => x.id === itemId);
+      if (!item) return toast("Ürün bulunamadı.", "error");
+      state.pendingBuyId = itemId;
+      el("buyModalText").textContent = `${item.name} için satın alma onayı veriyor musun? Stok: ${Number(item.stock ?? 0)} • Fiyat: ${Number(item.price || 0)} NovaCoin`;
+      buyModal.classList.add("open");
+    }
+
+    function closeBuyConfirm(){
+      state.pendingBuyId = null;
+      buyModal.classList.remove("open");
+    }
+
+    function openUseModal(inventoryId){
+      const item = state.inventory.find(x => x.id === inventoryId);
+      if (!item) return toast("Ürün bulunamadı.", "error");
+
+      const existing = getUseRequestForInventory(inventoryId);
+      if (existing) return toast("Bu ürün zaten kullanılıyor.", "warning");
+
+      state.pendingUseItem = item;
+      el("usePkName").value = "";
+      el("usePkId").value = "";
+      useModal.classList.add("open");
+    }
+
+    function closeUseModal(){
+      state.pendingUseItem = null;
+      useModal.classList.remove("open");
+    }
+
     async function buyItem(itemId){
       if (!state.user) return;
       const itemRef = doc(db, "petListings", itemId);
@@ -1342,6 +1515,9 @@
           const item = itemSnap.data();
           if (item.active === false) throw new Error("Ürün aktif değil.");
 
+          const stock = Number(item.stock ?? 0);
+          if (stock <= 0) throw new Error("Stok bitti.");
+
           const balance = Number(userSnap.data()?.balance || 0);
           const price = Number(item.price || 0);
 
@@ -1349,6 +1525,11 @@
 
           tx.update(userRef, {
             balance: balance - price,
+            updatedAt: serverTimestamp()
+          });
+
+          tx.update(itemRef, {
+            stock: stock - 1,
             updatedAt: serverTimestamp()
           });
 
@@ -1378,15 +1559,14 @@
       });
     }
 
-    async function updateProduct(productId){
+    async function updateProduct(){
       const selectedId = editProductSelect.value;
-      const targetId = productId || selectedId;
-      if (!targetId) {
+      if (!selectedId) {
         toast("Ürün seç.", "warning");
         return;
       }
 
-      const current = state.store.find(x => x.id === targetId);
+      const current = state.store.find(x => x.id === selectedId);
       if (!current) {
         toast("Ürün bulunamadı.", "error");
         return;
@@ -1395,6 +1575,7 @@
       const name = editProductName.value.trim() || current.name || "";
       const description = editProductDesc.value.trim() || current.description || "";
       const price = Number(editProductPrice.value || current.price || 0);
+      const stock = Number(editProductStock.value || current.stock || 0);
       const active = editProductActive.checked;
 
       if (!name || !description) {
@@ -1409,11 +1590,12 @@
           imageUrl = await fileToDataURL(file);
         }
 
-        await updateDoc(doc(db, "petListings", targetId), {
+        await updateDoc(doc(db, "petListings", selectedId), {
           imageUrl,
           name,
           description,
           price,
+          stock,
           active,
           updatedAt: serverTimestamp()
         });
@@ -1547,6 +1729,7 @@
           description: data.description,
           imageUrl,
           price: Number(data.price || 0),
+          stock: Number(data.stock || 0),
           active: true,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -1574,6 +1757,57 @@
         toast("Kod oluşturuldu.", "success");
       } catch (e) {
         toast("Kod oluşturulamadı.", "error");
+      }
+    }
+
+    async function createUseRequest(data){
+      if (!state.user || !state.pendingUseItem) return;
+
+      const existing = getUseRequestForInventory(state.pendingUseItem.id);
+      if (existing) {
+        toast("Bu ürün zaten kullanılıyor.", "warning");
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "useRequests"), {
+          uid: state.user.uid,
+          email: state.user.email || "",
+          inventoryId: state.pendingUseItem.id,
+          sourceId: state.pendingUseItem.sourceId || "",
+          itemName: state.pendingUseItem.name || "",
+          itemImage: state.pendingUseItem.imageUrl || "",
+          pkName: data.pkName,
+          pkId: data.pkId,
+          status: "kullanılıyor",
+          adminMessage: "",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        toast("kullanılıyor", "success");
+        closeUseModal();
+      } catch (e) {
+        toast("Kullanım talebi kaydedilemedi.", "error");
+      }
+    }
+
+    async function deleteUseRequest(useId){
+      if (!state.user) return;
+      try {
+        const snap = await getDoc(doc(db, "useRequests", useId));
+        if (!snap.exists()) {
+          toast("Kayıt bulunamadı.", "error");
+          return;
+        }
+        const data = snap.data();
+        if (data.uid !== state.user.uid) {
+          toast("Bu kayıt sana ait değil.", "error");
+          return;
+        }
+        await deleteDoc(doc(db, "useRequests", useId));
+        toast("Kullanım talebi silindi.", "success");
+      } catch (e) {
+        toast("Kullanım talebi silinemedi.", "error");
       }
     }
 
@@ -1638,6 +1872,47 @@
       }
     }
 
+    async function sendUseMessage(useId){
+      const textarea = document.querySelector(`[data-use-msg="${useId}"]`);
+      const message = textarea?.value?.trim() || "9 saat içinde gelir.";
+
+      try {
+        await updateDoc(doc(db, "useRequests", useId), {
+          adminMessage: message,
+          status: "bilgi verildi",
+          updatedAt: serverTimestamp()
+        });
+        toast("Bilgi gönderildi.", "success");
+      } catch (e) {
+        toast("Bilgi gönderilemedi.", "error");
+      }
+    }
+
+    async function finishUse(useId){
+      const req = state.useRequests.find(x => x.id === useId);
+      if (!req) return toast("Kayıt bulunamadı.", "error");
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const useRef = doc(db, "useRequests", useId);
+          const invRef = doc(db, "users", req.uid, "inventory", req.inventoryId);
+
+          const useSnap = await tx.get(useRef);
+          if (!useSnap.exists()) throw new Error("Kayıt bulunamadı.");
+
+          tx.delete(invRef);
+          tx.update(useRef, {
+            status: "kullanıldı",
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        toast("Kullanıldı.", "success");
+      } catch (e) {
+        toast(e.message || "İşlem yapılamadı.", "error");
+      }
+    }
+
     function enterSpecialMode(localUser = null){
       sessionStorage.setItem("special_access", "1");
       state.isSpecial = true;
@@ -1663,6 +1938,28 @@
       state.isSpecial = false;
       controlTab.classList.add("hidden");
       specialAccessBtn.classList.remove("hidden");
+    }
+
+    function renderEditProductSelect(){
+      const current = editProductSelect.value;
+      editProductSelect.innerHTML = `<option value="">Ürün seç</option>` + state.store.map(item => `
+        <option value="${item.id}">${escapeHtml(item.name || "Ürün")}</option>
+      `).join("");
+      if (current && state.store.some(x => x.id === current)) {
+        editProductSelect.value = current;
+      }
+    }
+
+    function fillEditProductFields(productId){
+      const item = state.store.find(x => x.id === productId);
+      if (!item) return;
+
+      editProductName.value = item.name || "";
+      editProductDesc.value = item.description || "";
+      editProductPrice.value = Number(item.price || 0);
+      editProductStock.value = Number(item.stock ?? 0);
+      editProductActive.checked = item.active !== false;
+      editProductImage.value = "";
     }
 
     tabs.forEach(btn => {
@@ -1695,6 +1992,7 @@
       state.store = [];
       state.inventory = [];
       state.requests = [];
+      state.useRequests = [];
       state.promoCodes = [];
       updateTopbar();
       showSection("auth");
@@ -1723,6 +2021,24 @@
       } else {
         toast("Bilgiler yanlış.", "error");
       }
+    });
+
+    el("closeBuyModal").addEventListener("click", closeBuyConfirm);
+    el("confirmBuyNo").addEventListener("click", closeBuyConfirm);
+    buyModal.addEventListener("click", (e) => {
+      if (e.target === buyModal) closeBuyConfirm();
+    });
+
+    el("confirmBuyYes").addEventListener("click", async () => {
+      const id = state.pendingBuyId;
+      closeBuyConfirm();
+      if (id) await buyItem(id);
+    });
+
+    el("closeUseModal").addEventListener("click", closeUseModal);
+    el("cancelUseBtn").addEventListener("click", closeUseModal);
+    useModal.addEventListener("click", (e) => {
+      if (e.target === useModal) closeUseModal();
     });
 
     el("loginForm").addEventListener("submit", async (e) => {
@@ -1811,9 +2127,11 @@
         file: el("productImage").files?.[0] || null,
         name: el("productName").value.trim(),
         description: el("productDesc").value.trim(),
-        price: Number(el("productPrice").value || 0)
+        price: Number(el("productPrice").value || 0),
+        stock: Number(el("productStock").value || 0)
       });
       e.target.reset();
+      el("productStock").value = 1;
     });
 
     el("codeForm").addEventListener("submit", async (e) => {
@@ -1832,6 +2150,7 @@
         editProductName.value = "";
         editProductDesc.value = "";
         editProductPrice.value = "";
+        editProductStock.value = "";
         editProductActive.checked = true;
         return;
       }
@@ -1848,7 +2167,17 @@
       editProductName.value = "";
       editProductDesc.value = "";
       editProductPrice.value = "";
+      editProductStock.value = "";
       editProductActive.checked = true;
+    });
+
+    el("useForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await createUseRequest({
+        pkName: el("usePkName").value.trim(),
+        pkId: el("usePkId").value.trim()
+      });
+      e.target.reset();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -1881,12 +2210,14 @@
       state.profile = null;
       state.inventory = [];
       state.requests = [];
+      state.useRequests = [];
       state.promoCodes = [];
       updateTopbar();
       renderHomeStats();
       renderStore();
       renderInventory();
       renderRequests();
+      renderUseRequests();
 
       if (!user) {
         showSection("auth");
@@ -1901,6 +2232,18 @@
       if (state.isSpecial) await loadAdminRequests();
       showSection("home");
     });
+
+    async function loadAdminRequests(){
+      if (!state.user || !state.isSpecial) return;
+      const qReq = query(collection(db, "petRequests"), where("status", "==", "pending"), orderBy("createdAt", "desc"));
+      const unsub = onSnapshot(qReq, snap => {
+        const pending = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const others = state.requests.filter(x => String(x.status || "pending").toLowerCase() !== "pending");
+        state.requests = [...pending, ...others];
+        renderAdminRequests();
+      }, () => toast("Özel alan verisi okunamadı.", "error"));
+      addUnsub(unsub);
+    }
 
     loadPublicStore();
     loadPromoCodes();
