@@ -1,2254 +1,521 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pk Xd Store</title>
-  <style>
-    :root{
-      --bg:#0b1020;
-      --bg2:#111936;
-      --card:#151d3a;
-      --card2:#1b2548;
-      --line:rgba(255,255,255,.08);
-      --text:#eef2ff;
-      --muted:#aab4db;
-      --primary:#7c8cff;
-      --primary2:#9a6cff;
-      --success:#39d98a;
-      --danger:#ff6b6b;
-      --warning:#ffc857;
-      --shadow:0 18px 50px rgba(0,0,0,.28);
-      --radius:22px;
-      --radius2:16px;
-    }
-
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body{
-      margin:0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(124,140,255,.18), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(154,108,255,.16), transparent 28%),
-        linear-gradient(180deg, var(--bg), #070b14 85%);
-      color: var(--text);
-    }
-
-    .app{
-      min-height:100%;
-      display:flex;
-      flex-direction:column;
-    }
-
-    .topbar{
-      position:sticky;
-      top:0;
-      z-index:40;
-      backdrop-filter: blur(18px);
-      background: rgba(7,11,20,.72);
-      border-bottom:1px solid var(--line);
-    }
-
-    .topbar-inner{
-      max-width:1280px;
-      margin:0 auto;
-      padding:16px 18px;
-      display:flex;
-      align-items:center;
-      gap:14px;
-      justify-content:space-between;
-    }
-
-    .brand{
-      display:flex;
-      align-items:center;
-      gap:12px;
-      min-width:0;
-    }
-
-    .logo{
-      width:44px;
-      height:44px;
-      border-radius:14px;
-      background:linear-gradient(135deg,var(--primary),var(--primary2));
-      box-shadow:0 10px 30px rgba(124,140,255,.28);
-      display:grid;
-      place-items:center;
-      font-weight:800;
-      letter-spacing:.5px;
-      flex:0 0 auto;
-    }
-
-    .brand h1{
-      margin:0;
-      font-size:18px;
-      line-height:1.2;
-    }
-
-    .brand p{
-      margin:2px 0 0;
-      color:var(--muted);
-      font-size:12px;
-    }
-
-    .top-actions{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      flex-wrap:wrap;
-      justify-content:flex-end;
-    }
-
-    .chip{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      padding:10px 14px;
-      border-radius:999px;
-      background:rgba(255,255,255,.06);
-      border:1px solid var(--line);
-      color:var(--text);
-      font-size:13px;
-    }
-
-    .container{
-      max-width:1280px;
-      width:100%;
-      margin:0 auto;
-      padding:18px;
-      flex:1;
-    }
-
-    .nav{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-bottom:18px;
-    }
-
-    .tab-btn, .btn, .ghost-btn{
-      border:0;
-      cursor:pointer;
-      transition:.2s ease;
-      border-radius:16px;
-      padding:12px 16px;
-      font-weight:600;
-      font-size:14px;
-    }
-
-    .tab-btn{
-      background:rgba(255,255,255,.06);
-      color:var(--text);
-      border:1px solid var(--line);
-    }
-
-    .tab-btn.active{
-      background:linear-gradient(135deg, rgba(124,140,255,.24), rgba(154,108,255,.24));
-      border-color:rgba(124,140,255,.38);
-      box-shadow:0 10px 25px rgba(124,140,255,.08);
-    }
-
-    .btn{
-      background:linear-gradient(135deg,var(--primary),var(--primary2));
-      color:white;
-      box-shadow:0 12px 28px rgba(124,140,255,.18);
-    }
-
-    .btn:hover, .tab-btn:hover, .ghost-btn:hover{
-      transform: translateY(-1px);
-    }
-
-    .btn:disabled{
-      opacity:.5;
-      cursor:not-allowed;
-      transform:none;
-    }
-
-    .ghost-btn{
-      background:transparent;
-      color:var(--text);
-      border:1px solid var(--line);
-    }
-
-    .grid{
-      display:grid;
-      gap:16px;
-    }
-
-    .grid.cols-2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .grid.cols-3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .grid.cols-4{ grid-template-columns:repeat(4,minmax(0,1fr)); }
-
-    .card{
-      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      overflow:hidden;
-    }
-
-    .card-body{ padding:18px; }
-
-    .section{
-      display:none;
-      animation: fade .22s ease;
-    }
-
-    .section.active{ display:block; }
-
-    @keyframes fade{
-      from{ opacity:.4; transform:translateY(4px); }
-      to{ opacity:1; transform:none; }
-    }
-
-    .hero{
-      padding:24px;
-      border-radius:28px;
-      background:
-        radial-gradient(circle at top right, rgba(124,140,255,.18), transparent 30%),
-        radial-gradient(circle at bottom left, rgba(154,108,255,.12), transparent 26%),
-        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
-      border:1px solid var(--line);
-      box-shadow:var(--shadow);
-      margin-bottom:18px;
-    }
-
-    .hero h2{
-      margin:0 0 8px;
-      font-size:28px;
-    }
-
-    .hero p{
-      margin:0;
-      color:var(--muted);
-      max-width:760px;
-      line-height:1.6;
-    }
-
-    .stats{
-      display:grid;
-      grid-template-columns:repeat(4,minmax(0,1fr));
-      gap:12px;
-      margin-top:18px;
-    }
-
-    .stat{
-      padding:16px;
-      border-radius:18px;
-      background:rgba(255,255,255,.05);
-      border:1px solid var(--line);
-    }
-
-    .stat .label{
-      color:var(--muted);
-      font-size:12px;
-      margin-bottom:8px;
-    }
-
-    .stat .value{
-      font-size:22px;
-      font-weight:800;
-    }
-
-    .form{
-      display:grid;
-      gap:12px;
-    }
-
-    .field{
-      display:grid;
-      gap:8px;
-    }
-
-    label{
-      font-size:13px;
-      color:var(--muted);
-    }
-
-    input, textarea, select{
-      width:100%;
-      border:1px solid var(--line);
-      background:rgba(7,11,20,.55);
-      color:var(--text);
-      border-radius:16px;
-      padding:13px 14px;
-      outline:none;
-      font:inherit;
-    }
-
-    textarea{
-      min-height:96px;
-      resize:vertical;
-    }
-
-    input:focus, textarea:focus, select:focus{
-      border-color:rgba(124,140,255,.55);
-      box-shadow:0 0 0 3px rgba(124,140,255,.12);
-    }
-
-    .muted{ color:var(--muted); }
-
-    .split{
-      display:grid;
-      grid-template-columns:1.05fr .95fr;
-      gap:16px;
-    }
-
-    .title-row{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom:14px;
-    }
-
-    .title-row h3{
-      margin:0;
-      font-size:18px;
-    }
-
-    .list{
-      display:grid;
-      gap:12px;
-    }
-
-    .item{
-      background:rgba(255,255,255,.04);
-      border:1px solid var(--line);
-      border-radius:18px;
-      padding:14px;
-    }
-
-    .item-head{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom:10px;
-    }
-
-    .item-head h4{
-      margin:0;
-      font-size:16px;
-    }
-
-    .price{
-      font-weight:800;
-      color:#cfd6ff;
-      white-space:nowrap;
-    }
-
-    .item p{
-      margin:6px 0 0;
-      color:var(--muted);
-      line-height:1.5;
-    }
-
-    .thumb{
-      width:100%;
-      aspect-ratio:16/10;
-      border-radius:16px;
-      object-fit:cover;
-      border:1px solid var(--line);
-      background:rgba(255,255,255,.05);
-      margin-bottom:12px;
-    }
-
-    .row-actions{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-top:12px;
-    }
-
-    .hidden{ display:none !important; }
-
-    .toast-wrap{
-      position:fixed;
-      right:16px;
-      bottom:16px;
-      z-index:100;
-      display:grid;
-      gap:10px;
-      width:min(380px,calc(100vw - 32px));
-    }
-
-    .toast{
-      padding:14px 15px;
-      border-radius:16px;
-      background:rgba(16,22,42,.96);
-      border:1px solid var(--line);
-      box-shadow:var(--shadow);
-      display:flex;
-      gap:10px;
-      align-items:flex-start;
-    }
-
-    .dot{
-      width:10px;
-      height:10px;
-      border-radius:50%;
-      margin-top:5px;
-      flex:0 0 auto;
-      background:var(--primary);
-    }
-
-    .toast.success .dot{ background:var(--success); }
-    .toast.error .dot{ background:var(--danger); }
-    .toast.warning .dot{ background:var(--warning); }
-
-    .toast .txt{
-      font-size:14px;
-      line-height:1.45;
-      color:var(--text);
-    }
-
-    .modal-backdrop{
-      position:fixed;
-      inset:0;
-      background:rgba(0,0,0,.55);
-      display:none;
-      place-items:center;
-      z-index:90;
-      padding:18px;
-    }
-
-    .modal-backdrop.open{ display:grid; }
-
-    .modal{
-      width:min(560px,100%);
-      background:linear-gradient(180deg, #12192f, #0d1324);
-      border:1px solid var(--line);
-      border-radius:24px;
-      box-shadow:var(--shadow);
-      overflow:hidden;
-    }
-
-    .modal-header{
-      padding:18px 18px 0;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    }
-
-    .modal-header h3{
-      margin:0;
-      font-size:18px;
-    }
-
-    .modal-body{ padding:18px; }
-
-    .small{
-      font-size:12px;
-      color:var(--muted);
-    }
-
-    .status-pill{
-      display:inline-flex;
-      align-items:center;
-      padding:6px 10px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:700;
-      background:rgba(255,255,255,.06);
-      border:1px solid var(--line);
-    }
-
-    .status-pill.ok{ color:var(--success); }
-    .status-pill.no{ color:var(--danger); }
-
-    @media (max-width: 980px){
-      .grid.cols-4, .stats, .grid.cols-3, .split, .grid.cols-2{
-        grid-template-columns:1fr;
-      }
-      .topbar-inner{
-        align-items:flex-start;
-        flex-direction:column;
-      }
-      .top-actions{
-        width:100%;
-        justify-content:flex-start;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaGo Promo Elite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --purple: #7000ff;
+            --bg: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+            --error: #ff3e3e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(circle at center, #111 0%, #050505 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        /* BİLDİRİM SİSTEMİ */
+        #notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .notification {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid var(--neon);
+            color: white;
+            padding: 15px 25px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.4s ease-out forwards;
+            min-width: 250px;
+        }
+
+        .notification.error { border-left-color: var(--error); color: var(--error); }
+        .notification.success { border-left-color: #00ff88; color: #00ff88; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            to { transform: translateX(20px); opacity: 0; }
+        }
+
+        .bg-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--neon);
+            filter: blur(150px);
+            opacity: 0.1;
+            z-index: -1;
+            animation: move 10s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-50%, -50%); }
+            to { transform: translate(50%, 50%); }
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            width: 450px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            color: var(--neon);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px var(--neon);
+        }
+
+        .welcome-msg {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 30px;
+            min-height: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, var(--neon), var(--purple));
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(112, 0, 255, 0.4);
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            letter-spacing: 2px;
+            box-shadow: 0 0 25px var(--neon);
+        }
+
+        .secondary-btn {
+            background: linear-gradient(45deg, #444, #111);
+            box-shadow: 0 0 15px rgba(255,255,255,0.08);
+        }
+
+        .reward-card {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 10px;
+            display: none;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            from { scale: 0.8; opacity: 0; }
+            to { scale: 1; opacity: 1; }
+        }
+
+        #adminSection {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: none;
+            text-align: left;
+        }
+
+        .promo-list-item {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--purple);
+            gap: 10px;
+        }
+
+        .del-btn {
+            width: auto;
+            padding: 5px 10px;
+            background: #ff3e3e;
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .mini-text {
+            font-size: 13px;
+            color: #aaa;
+            margin: 8px 0 12px;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.08);
+            margin: 15px 0;
+        }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #ff7a18, #ff3e3e);
+            margin-top: 10px;
+        }
+    </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <div class="logo">N</div>
-          <div>
-            <h1>NovaGO</h1>
-            <p>Pk Xd Store</p>
-          </div>
-        </div>
-        <div class="top-actions">
-          <div class="chip" id="userChip">Oturum kapalı</div>
-          <button class="ghost-btn hidden" id="specialAccessBtn">Özel Giriş</button>
-          <button class="ghost-btn hidden" id="logoutBtn">Çıkış Yap</button>
-        </div>
-      </div>
-    </header>
 
-    <main class="container">
-      <div class="nav">
-        <button class="tab-btn active" data-tab="auth">Giriş / Kayıt</button>
-        <button class="tab-btn" data-tab="home">Panel</button>
-        <button class="tab-btn" data-tab="store">Mağaza</button>
-        <button class="tab-btn" data-tab="inventory">Envanter</button>
-        <button class="tab-btn" data-tab="trade">Pet Takas</button>
-        <button class="tab-btn hidden" data-tab="control" id="controlTab">Özel Alan</button>
-      </div>
+<div id="notification-container"></div>
+<div class="bg-glow"></div>
 
-      <section class="section active" id="authSection">
-        <div class="hero">
-          <h2>Giriş ve kayıt alanı</h2>
-          <p>Hesabına giriş yap veya yeni hesap oluştur. Tüm işlemler sade ve hızlı bir akışta ilerler.</p>
-        </div>
+<div class="container">
+    <h1>NovaGo</h1>
+    <div id="welcomeDisplay" class="welcome-msg">Sisteme bağlanılıyor...</div>
 
-        <div class="split">
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Giriş Yap</h3>
-                <span class="status-pill">Hızlı erişim</span>
-              </div>
-              <form class="form" id="loginForm">
-                <div class="field">
-                  <label>Kullanıcı Adı</label>
-                  <input type="text" id="loginUsername" placeholder="kullanıcı adın" autocomplete="username" required />
-                </div>
-                <div class="field">
-                  <label>Şifre</label>
-                  <input type="password" id="loginPassword" placeholder="Şifren" autocomplete="current-password" required />
-                </div>
-                <button class="btn" type="submit">Giriş Yap</button>
-              </form>
-            </div>
-          </div>
+    <div id="loginSection">
+        <input type="text" id="userName" placeholder="İSİM">
+        <input type="text" id="userLogin" placeholder="KULLANICI ADI">
+        <input type="password" id="userPassword" placeholder="ŞİFRE">
 
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Kayıt Ol</h3>
-                <span class="status-pill">Yeni hesap</span>
-              </div>
-              <form class="form" id="registerForm">
-                <div class="field">
-                  <label>Kullanıcı adı</label>
-                  <input type="text" id="registerName" placeholder="İstediğin isim" autocomplete="nickname" required />
-                </div>
-                <div class="field">
-                  <label>E-posta</label>
-                  <input type="email" id="registerEmail" placeholder="ornek@mail.com" autocomplete="email" required />
-                </div>
-                <div class="field">
-                  <label>Şifre</label>
-                  <input type="password" id="registerPassword" placeholder="En az 6 karakter" autocomplete="new-password" required minlength="6" />
-                </div>
-                <button class="btn" type="submit">Kayıt Ol</button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
+        <button onclick="registerUser()">KAYIT OL</button>
+        <button class="secondary-btn" onclick="loginUser()">GİRİŞ YAP</button>
 
-      <section class="section" id="homeSection">
-        <div class="hero">
-          <h2>Panel</h2>
-          <p>Bakiyeni, envanterini ve işlemlerini tek yerden takip et.</p>
-          <div class="stats">
-            <div class="stat">
-              <div class="label">NovaCoin</div>
-              <div class="value" id="balanceValue">0</div>
-            </div>
-            <div class="stat">
-              <div class="label">Envanter</div>
-              <div class="value" id="inventoryCount">0</div>
-            </div>
-            <div class="stat">
-              <div class="label">Bekleyen İstek</div>
-              <div class="value" id="requestCount">0</div>
-            </div>
-            <div class="stat">
-              <div class="label">Durum</div>
-              <div class="value" id="statusValue">Hazır</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid cols-2">
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Promosyon Kodu</h3>
-              </div>
-              <form class="form" id="promoForm">
-                <div class="field">
-                  <label>Kod</label>
-                  <input type="text" id="promoCode" placeholder="Kodu gir" required />
-                </div>
-                <button class="btn" type="submit">Kodu Kullan</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Hızlı İşlemler</h3>
-              </div>
-              <div class="row-actions">
-                <button class="ghost-btn" data-jump="store">Mağazaya Git</button>
-                <button class="ghost-btn" data-jump="inventory">Envanteri Aç</button>
-                <button class="ghost-btn" data-jump="trade">Pet Takası Oluştur</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="storeSection">
-        <div class="hero">
-          <h2>Mağaza</h2>
-          <p>Yayınlanan içerikler burada listelenir. Bakiye yeterliyse tek dokunuşla satın alabilirsin.</p>
-        </div>
-        <div class="grid cols-3" id="storeGrid"></div>
-      </section>
-
-      <section class="section" id="inventorySection">
-        <div class="hero">
-          <h2>Envanter</h2>
-          <p>Satın aldığın öğeler burada görünür.</p>
-        </div>
-        <div class="grid cols-3" id="inventoryGrid"></div>
-
-        <div class="card" style="margin-top:16px">
-          <div class="card-body">
-            <div class="title-row">
-              <h3>Kullanım Taleplerim</h3>
-            </div>
-            <div class="list" id="useRequestList"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="tradeSection">
-        <div class="hero">
-          <h2>Pet Takas</h2>
-          <p>Elindeki PK XD petini bildir, isteğin değerlendirmeye düşsün.</p>
-        </div>
-
-        <div class="split">
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Yeni Talep</h3>
-              </div>
-              <form class="form" id="tradeForm">
-                <div class="field">
-                  <label>PK XD ismi</label>
-                  <input type="text" id="tradePkName" placeholder="PK XD adı" required />
-                </div>
-                <div class="field">
-                  <label>ID</label>
-                  <input type="text" id="tradePkId" placeholder="PK XD ID" required />
-                </div>
-                <div class="field">
-                  <label>Pet adı</label>
-                  <input type="text" id="tradePetName" placeholder="Örn. Rainbow Dog" required />
-                </div>
-                <div class="field">
-                  <label>Bilgi</label>
-                  <textarea id="tradeNote" placeholder="Petin özelliklerini kısa yaz." required></textarea>
-                </div>
-                <div class="field">
-                  <label>Önerilen NovaCoin</label>
-                  <input type="number" id="tradeReward" min="0" step="1" value="0" />
-                </div>
-                <button class="btn" type="submit">Talep Gönder</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Gönderdiğim Talepler</h3>
-              </div>
-              <div class="list" id="requestList"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="controlSection">
-        <div class="hero">
-          <h2>Özel Alan</h2>
-          <p>Ürün ekle, promosyon oluştur, düzenle ve gelen takas taleplerini incele.</p>
-        </div>
-
-        <div class="grid cols-2">
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Ürün Ekle</h3>
-              </div>
-              <form class="form" id="productForm">
-                <div class="field">
-                  <label>Görsel Dosyası</label>
-                  <input type="file" id="productImage" accept="image/*" />
-                </div>
-                <div class="field">
-                  <label>İsim</label>
-                  <input type="text" id="productName" required />
-                </div>
-                <div class="field">
-                  <label>Açıklama</label>
-                  <textarea id="productDesc" required></textarea>
-                </div>
-                <div class="field">
-                  <label>Fiyat (NovaCoin)</label>
-                  <input type="number" id="productPrice" min="0" step="1" required />
-                </div>
-                <div class="field">
-                  <label>Stok Sayısı</label>
-                  <input type="number" id="productStock" min="0" step="1" value="1" required />
-                </div>
-                <button class="btn" type="submit">Yayınla</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Promosyon Oluştur</h3>
-              </div>
-              <form class="form" id="codeForm">
-                <div class="field">
-                  <label>Kod</label>
-                  <input type="text" id="codeName" placeholder="ORNEK100" required />
-                </div>
-                <div class="field">
-                  <label>Verilecek NovaCoin</label>
-                  <input type="number" id="codeAmount" min="0" step="1" required />
-                </div>
-                <div class="field">
-                  <label>Kullanım Sayısı</label>
-                  <input type="number" id="codeUses" min="1" step="1" value="1" required />
-                </div>
-                <button class="btn" type="submit">Kod Oluştur</button>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid cols-2" style="margin-top:16px">
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Mağaza Düzenleme</h3>
-              </div>
-              <div class="muted small" style="margin-bottom:12px">Önce mağazadan bir ürün seç, sonra alanları düzenle. Görseli de dosya olarak değiştirebilirsin.</div>
-
-              <div class="list" id="adminProductList"></div>
-
-              <div class="card" style="margin-top:14px; background:rgba(255,255,255,.03); box-shadow:none;">
-                <div class="card-body">
-                  <div class="field">
-                    <label>Düzenlenecek Ürün</label>
-                    <select id="editProductSelect">
-                      <option value="">Ürün seç</option>
-                    </select>
-                  </div>
-
-                  <div class="field">
-                    <label>Yeni Görsel Dosyası</label>
-                    <input type="file" id="editProductImage" accept="image/*" />
-                  </div>
-
-                  <div class="field">
-                    <label>İsim</label>
-                    <input type="text" id="editProductName" placeholder="Ürün adı" />
-                  </div>
-
-                  <div class="field">
-                    <label>Açıklama</label>
-                    <textarea id="editProductDesc" placeholder="Ürün açıklaması"></textarea>
-                  </div>
-
-                  <div class="field">
-                    <label>NovaCoin</label>
-                    <input type="number" id="editProductPrice" min="0" step="1" placeholder="0" />
-                  </div>
-
-                  <div class="field">
-                    <label>Stok Sayısı</label>
-                    <input type="number" id="editProductStock" min="0" step="1" placeholder="0" />
-                  </div>
-
-                  <div class="field">
-                    <label>
-                      <input type="checkbox" id="editProductActive" style="width:auto; margin-right:8px">
-                      Aktif
-                    </label>
-                  </div>
-
-                  <div class="row-actions">
-                    <button class="btn" id="saveEditedProduct" type="button">Seçileni Güncelle</button>
-                    <button class="ghost-btn" id="resetEditedProduct" type="button">Alanları Temizle</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-body">
-              <div class="title-row">
-                <h3>Promosyon Düzenleme</h3>
-              </div>
-              <div class="muted small" style="margin-bottom:12px">Kodu, verilecek miktarı, kullanım sayısını ve aktif durumunu değiştirebilirsin.</div>
-              <div class="list" id="adminPromoList"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:16px">
-          <div class="card-body">
-            <div class="title-row">
-              <h3>Bekleyen Takas Talepleri</h3>
-            </div>
-            <div class="list" id="adminRequestList"></div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:16px">
-          <div class="card-body">
-            <div class="title-row">
-              <h3>Kullananlar</h3>
-            </div>
-            <div class="muted small" style="margin-bottom:12px">Buradan kullanıcıya bilgi verebilir, sonra kullanıldı yapıp envanterden kaldırabilirsin.</div>
-            <div class="list" id="adminUseList"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div class="toast-wrap" id="toastWrap"></div>
-
-  <div class="modal-backdrop" id="specialModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Özel Giriş</h3>
-        <button class="ghost-btn" id="closeSpecialModal">Kapat</button>
-      </div>
-      <div class="modal-body">
-        <form class="form" id="specialForm">
-          <div class="field">
-            <label>Kullanıcı Adı</label>
-            <input type="text" id="specialUser" autocomplete="username" required />
-          </div>
-          <div class="field">
-            <label>Parola</label>
-            <input type="password" id="specialPass" autocomplete="current-password" required />
-          </div>
-          <p class="small">Bu alan yalnızca özel erişim açar.</p>
-          <button class="btn" type="submit">Devam Et</button>
-        </form>
-      </div>
+        <div class="mini-text">Kayıt ve giriş için şifre zorunludur.</div>
     </div>
-  </div>
 
-  <div class="modal-backdrop" id="buyModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Satın Alma Onayı</h3>
-        <button class="ghost-btn" id="closeBuyModal">Kapat</button>
-      </div>
-      <div class="modal-body">
-        <p id="buyModalText" class="small" style="font-size:14px; line-height:1.5; margin-top:0">Onaylıyor musun?</p>
-        <div class="row-actions">
-          <button class="btn" id="confirmBuyYes" type="button">Onayla</button>
-          <button class="ghost-btn" id="confirmBuyNo" type="button">Reddet</button>
+    <div id="mainSection" class="hidden">
+        <input type="text" id="promoCode" placeholder="PROMO KODU DOĞRULAYIN">
+        <button onclick="verifyCode()">KODU ÇALIŞTIR</button>
+
+        <button class="logout-btn" onclick="logoutUser()">ÇIKIŞ YAP</button>
+
+        <div id="rewardBox" class="reward-card">
+            <span style="color: #00ff88; font-weight: bold;">[ERİŞİM ONAYLANDI]</span><br>
+            <span id="rewardText"></span>
         </div>
-      </div>
     </div>
-  </div>
 
-  <div class="modal-backdrop" id="useModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Kullanım Talebi</h3>
-        <button class="ghost-btn" id="closeUseModal">Kapat</button>
-      </div>
-      <div class="modal-body">
-        <form class="form" id="useForm">
-          <div class="field">
-            <label>PK XD ismi</label>
-            <input type="text" id="usePkName" required />
-          </div>
-          <div class="field">
-            <label>PK XD ID</label>
-            <input type="text" id="usePkId" required />
-          </div>
-          <p class="small">Kullanım talebi gönderilir.</p>
-          <div class="row-actions">
-            <button class="btn" type="submit">Kullanılıyor</button>
-            <button class="ghost-btn" type="button" id="cancelUseBtn">Reddet</button>
-          </div>
-        </form>
-      </div>
+    <div id="adminSection">
+        <h3 style="color: var(--neon); margin-bottom: 10px;">GELİŞMİŞ YÖNETİM</h3>
+        <input type="text" id="adminNewCode" placeholder="Kod İsmi">
+        <input type="text" id="adminNewReward" placeholder="Ödül Açıklaması">
+        <button style="background: var(--purple);" onclick="saveToFirebase()">VERİTABANINA EKLE</button>
+
+        <div class="divider"></div>
+
+        <h3 style="color: var(--neon); margin-bottom: 10px;">KULLANILAN KODLAR</h3>
+        <div id="usedCodeList" style="margin-top: 15px; max-height: 150px; overflow-y: auto;"></div>
+
+        <div class="divider"></div>
+
+        <div id="promoList" style="margin-top: 15px; max-height: 150px; overflow-y: auto;"></div>
     </div>
-  </div>
+</div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
     import {
-      getAuth,
-      setPersistence,
-      browserSessionPersistence,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      addDoc,
-      deleteDoc,
-      onSnapshot,
-      query,
-      where,
-      orderBy,
-      serverTimestamp,
-      runTransaction
-    } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs,
+        deleteDoc,
+        doc,
+        query,
+        where
+    } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCBzzw-Q7XqxcGFsWz0GwYbjkXFdz6CLf0",
-      authDomain: "novago-8044d.firebaseapp.com",
-      databaseURL: "https://novago-8044d-default-rtdb.firebaseio.com",
-      projectId: "novago-8044d",
-      storageBucket: "novago-8044d.firebasestorage.app",
-      messagingSenderId: "995059575477",
-      appId: "1:995059575477:web:10757d2aec7743f233ecfc",
-      measurementId: "G-5H1EPZXND8"
+        apiKey: "AIzaSyApJA39yInAqrWjYIa7kh7lLohV71OrsHg",
+        authDomain: "howardbot-a1c62.firebaseapp.com",
+        projectId: "howardbot-a1c62",
+        storageBucket: "howardbot-a1c62.firebasestorage.app",
+        messagingSenderId: "616052817819",
+        appId: "1:616052817819:web:8e496016db4f365a096b3e"
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    await setPersistence(auth, browserSessionPersistence);
+    const SESSION_KEY = "novago_session";
+    const USERS_KEY = "novago_users";
+    let currentUser = null;
 
-    const state = {
-      user: null,
-      profile: null,
-      isSpecial: sessionStorage.getItem("special_access") === "1",
-      store: [],
-      inventory: [],
-      requests: [],
-      useRequests: [],
-      promoCodes: [],
-      pendingBuyId: null,
-      pendingUseItem: null
+    window.notify = (msg, type = 'info') => {
+        const container = document.getElementById('notification-container');
+        const n = document.createElement('div');
+        n.className = `notification ${type}`;
+        n.innerText = msg;
+        container.appendChild(n);
+        setTimeout(() => {
+            n.style.animation = "fadeOut 0.4s ease-in forwards";
+            setTimeout(() => n.remove(), 400);
+        }, 3000);
     };
 
-    const el = (id) => document.getElementById(id);
-    const toastWrap = el("toastWrap");
-    const specialModal = el("specialModal");
-    const buyModal = el("buyModal");
-    const useModal = el("useModal");
-
-    const userChip = el("userChip");
-    const logoutBtn = el("logoutBtn");
-    const specialAccessBtn = el("specialAccessBtn");
-    const controlTab = el("controlTab");
-
-    const editProductSelect = el("editProductSelect");
-    const editProductImage = el("editProductImage");
-    const editProductName = el("editProductName");
-    const editProductDesc = el("editProductDesc");
-    const editProductPrice = el("editProductPrice");
-    const editProductStock = el("editProductStock");
-    const editProductActive = el("editProductActive");
-    const saveEditedProduct = el("saveEditedProduct");
-    const resetEditedProduct = el("resetEditedProduct");
-
-    const sections = {
-      auth: el("authSection"),
-      home: el("homeSection"),
-      store: el("storeSection"),
-      inventory: el("inventorySection"),
-      trade: el("tradeSection"),
-      control: el("controlSection")
+    window.onload = async () => {
+        localStorage.removeItem(SESSION_KEY);
+        currentUser = null;
+        document.getElementById('mainSection').classList.add('hidden');
+        document.getElementById('loginSection').classList.remove('hidden');
+        document.getElementById('adminSection').style.display = 'none';
+        document.getElementById('rewardBox').style.display = 'none';
+        typeWriter("Lütfen kimliğinizi doğrulayın...", "welcomeDisplay");
     };
 
-    const tabs = [...document.querySelectorAll(".tab-btn")];
-    const unsubscribers = [];
-
-    function addUnsub(fn){
-      unsubscribers.push(fn);
-    }
-
-    function clearListeners(){
-      while (unsubscribers.length) {
-        try { unsubscribers.pop()(); } catch (e) {}
-      }
-    }
-
-    function toast(message, type = "success", timeout = 3200){
-      const node = document.createElement("div");
-      node.className = `toast ${type}`;
-      node.innerHTML = `<div class="dot"></div><div class="txt"></div>`;
-      node.querySelector(".txt").textContent = message;
-      toastWrap.appendChild(node);
-      setTimeout(() => {
-        node.style.opacity = "0";
-        node.style.transform = "translateY(6px)";
-        node.style.transition = "all .2s ease";
-        setTimeout(() => node.remove(), 220);
-      }, timeout);
-    }
-
-    function escapeHtml(str){
-      return String(str ?? "")
-        .replaceAll("&","&amp;")
-        .replaceAll("<","&lt;")
-        .replaceAll(">","&gt;")
-        .replaceAll('"',"&quot;")
-        .replaceAll("'","&#39;");
-    }
-
-    function showSection(name){
-      tabs.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === name));
-      Object.entries(sections).forEach(([key, sec]) => sec.classList.toggle("active", key === name));
-    }
-
-    function updateTopbar(){
-      const logged = !!state.user;
-      logoutBtn.classList.toggle("hidden", !logged);
-      specialAccessBtn.classList.toggle("hidden", logged);
-      controlTab.classList.toggle("hidden", !(logged && state.isSpecial));
-      userChip.textContent = logged
-        ? `${state.profile?.displayName || state.user.email || "Özel Kullanıcı"} • ${state.profile?.balance ?? 0} NovaCoin`
-        : "Oturum kapalı";
-    }
-
-    function translateStatus(status){
-      const s = String(status || "").toLowerCase();
-      if (s === "pending") return "bekliyor";
-      if (s === "approved") return "onaylandı";
-      if (s === "rejected") return "reddedildi";
-      if (s === "onaylandı") return "onaylandı";
-      if (s === "reddedildi") return "reddedildi";
-      if (s === "bilgi verildi") return "bilgi verildi";
-      if (s === "kullanılıyor") return "kullanılıyor";
-      if (s === "kullanıldı") return "kullanıldı";
-      return s || "bekliyor";
-    }
-
-    function renderHomeStats(){
-      el("balanceValue").textContent = state.profile?.balance ?? 0;
-      el("inventoryCount").textContent = state.inventory.length;
-      el("requestCount").textContent = state.requests.filter(r => r.uid === state.user?.uid).length;
-      el("statusValue").textContent = state.user ? "Aktif" : "Hazır";
-    }
-
-    function getUseRequestForInventory(inventoryId){
-      return state.useRequests.find(r =>
-        r.inventoryId === inventoryId &&
-        r.uid === state.user?.uid &&
-        String(r.status || "").toLowerCase() !== "kullanıldı"
-      ) || null;
-    }
-
-    function renderStore(){
-      const wrap = el("storeGrid");
-
-      if (!state.store.length) {
-        wrap.innerHTML = `<div class="card"><div class="card-body muted">Mağazada ürün yok.</div></div>`;
-        return;
-      }
-
-      wrap.innerHTML = state.store.map(item => {
-        const stock = Number(item.stock ?? 0);
-        const canBuy = state.profile && (state.profile.balance ?? 0) >= (item.price ?? 0) && stock > 0;
-        return `
-          <div class="card">
-            <div class="card-body">
-              <img class="thumb" src="${escapeHtml(item.imageUrl || "https://placehold.co/800x500?text=Pk+Xd+Store")}" alt="">
-              <div class="item-head">
-                <h4>${escapeHtml(item.name)}</h4>
-                <div class="price">${Number(item.price || 0)} NovaCoin</div>
-              </div>
-              <p>${escapeHtml(item.description)}</p>
-              <div class="row-actions">
-                <span class="status-pill ${stock > 0 ? "ok" : "no"}">Stok: ${stock}</span>
-                <button class="btn" data-buy="${item.id}" ${!state.user || !canBuy ? "disabled" : ""}>Satın Al</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      wrap.querySelectorAll("[data-buy]").forEach(btn => {
-        btn.addEventListener("click", () => openBuyConfirm(btn.dataset.buy));
-      });
-    }
-
-    function renderInventory(){
-      const wrap = el("inventoryGrid");
-
-      if (!state.inventory.length) {
-        wrap.innerHTML = `<div class="card"><div class="card-body muted">Henüz satın alınmış öğe yok.</div></div>`;
-        return;
-      }
-
-      wrap.innerHTML = state.inventory.map(item => {
-        const useReq = getUseRequestForInventory(item.id);
-        const useLabel = useReq ? translateStatus(useReq.status || "kullanılıyor") : "Kullan";
-        const useDisabled = !!useReq;
-        return `
-          <div class="card">
-            <div class="card-body">
-              <img class="thumb" src="${escapeHtml(item.imageUrl || "https://placehold.co/800x500?text=Pk+Xd+Store")}" alt="">
-              <div class="item-head">
-                <h4>${escapeHtml(item.name)}</h4>
-                <span class="status-pill ok">Sende</span>
-              </div>
-              <p>${escapeHtml(item.description)}</p>
-              <div class="row-actions">
-                <button class="btn" data-use="${item.id}" ${useDisabled ? "disabled" : ""}>${useLabel}</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      wrap.querySelectorAll("[data-use]").forEach(btn => {
-        btn.addEventListener("click", () => openUseModal(btn.dataset.use));
-      });
-    }
-
-    function renderRequests(){
-      const wrap = el("requestList");
-      const mine = state.requests.filter(x => x.uid === state.user?.uid);
-
-      if (!mine.length) {
-        wrap.innerHTML = `<div class="muted">Talep bulunmuyor.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = mine.map(r => `
-        <div class="item">
-          <div class="item-head">
-            <h4>${escapeHtml(r.petName || "Pet")}</h4>
-            <span class="status-pill">${escapeHtml(translateStatus(r.status || "pending"))}</span>
-          </div>
-          <p>PK XD Adı: ${escapeHtml(r.pkName || "-")}</p>
-          <p>PK XD ID: ${escapeHtml(r.pkId || "-")}</p>
-          <p>${escapeHtml(r.note || "")}</p>
-          <p class="small">Önerilen: ${Number(r.recommendedReward || 0)} NovaCoin</p>
-          <div class="row-actions">
-            <button class="ghost-btn" data-delete-request="${r.id}">✕</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-delete-request]").forEach(btn => {
-        btn.addEventListener("click", () => deleteRequest(btn.dataset.deleteRequest));
-      });
-    }
-
-    function renderUseRequests(){
-      const wrap = el("useRequestList");
-      const mine = state.useRequests.filter(x => x.uid === state.user?.uid);
-
-      if (!mine.length) {
-        wrap.innerHTML = `<div class="muted">Kullanım talebi yok.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = mine.map(r => `
-        <div class="item">
-          <div class="item-head">
-            <h4>${escapeHtml(r.itemName || "Ürün")}</h4>
-            <span class="status-pill">${escapeHtml(translateStatus(r.status || "kullanılıyor"))}</span>
-          </div>
-          <p>PK XD Adı: ${escapeHtml(r.pkName || "-")}</p>
-          <p>PK XD ID: ${escapeHtml(r.pkId || "-")}</p>
-          <p>${escapeHtml(r.adminMessage || "İşlem bekliyor.")}</p>
-          <div class="row-actions">
-            <button class="ghost-btn" data-delete-use="${r.id}">✕</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-delete-use]").forEach(btn => {
-        btn.addEventListener("click", () => deleteUseRequest(btn.dataset.deleteUse));
-      });
-    }
-
-    function renderAdminRequests(){
-      const wrap = el("adminRequestList");
-      const pending = state.requests.filter(x => String(x.status || "pending").toLowerCase() === "pending");
-
-      if (!pending.length) {
-        wrap.innerHTML = `<div class="muted">Bekleyen talep yok.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = pending.map(r => `
-        <div class="item">
-          <div class="item-head">
-            <h4>${escapeHtml(r.petName || "Pet")}</h4>
-            <span class="status-pill">Bekliyor</span>
-          </div>
-          <p>PK XD Adı: ${escapeHtml(r.pkName || "-")}</p>
-          <p>PK XD ID: ${escapeHtml(r.pkId || "-")}</p>
-          <p>${escapeHtml(r.note || "")}</p>
-          <p class="small">Önerilen: ${Number(r.recommendedReward || 0)} NovaCoin</p>
-          <div class="field" style="margin-top:12px">
-            <label>Verilecek NovaCoin</label>
-            <input type="number" min="0" step="1" value="${Number(r.recommendedReward || 0)}" data-award="${r.id}">
-          </div>
-          <div class="row-actions">
-            <button class="btn" data-approve="${r.id}">Onayla</button>
-            <button class="ghost-btn" data-reject="${r.id}">Reddet</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-approve]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.approve;
-          const amountInput = wrap.querySelector(`[data-award="${id}"]`);
-          const amount = Math.max(0, Number(amountInput?.value || 0));
-          await resolveRequest(id, "onaylandı", amount);
-        });
-      });
-
-      wrap.querySelectorAll("[data-reject]").forEach(btn => {
-        btn.addEventListener("click", () => resolveRequest(btn.dataset.reject, "reddedildi", 0));
-      });
-    }
-
-    function renderAdminProducts(){
-      const wrap = el("adminProductList");
-
-      if (!state.store.length) {
-        wrap.innerHTML = `<div class="muted">Düzenlenecek ürün yok.</div>`;
-        renderEditProductSelect();
-        return;
-      }
-
-      wrap.innerHTML = state.store.map(item => `
-        <div class="item">
-          <div class="item-head">
-            <h4>${escapeHtml(item.name || "Ürün")}</h4>
-            <span class="status-pill ${item.active === false ? "no" : "ok"}">${item.active === false ? "pasif" : "aktif"}</span>
-          </div>
-          <p>Stok: ${Number(item.stock ?? 0)}</p>
-          <p>${escapeHtml(item.description || "")}</p>
-          <div class="row-actions">
-            <button class="ghost-btn" data-pick-product="${item.id}">Seç</button>
-            <button class="ghost-btn" data-delete-product="${item.id}">Sil</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-pick-product]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          editProductSelect.value = btn.dataset.pickProduct;
-          fillEditProductFields(btn.dataset.pickProduct);
-          toast("Ürün seçildi.", "success");
-        });
-      });
-
-      wrap.querySelectorAll("[data-delete-product]").forEach(btn => {
-        btn.addEventListener("click", () => deleteProduct(btn.dataset.deleteProduct));
-      });
-
-      renderEditProductSelect();
-      if (editProductSelect.value) fillEditProductFields(editProductSelect.value);
-    }
-
-    function renderAdminPromos(){
-      const wrap = el("adminPromoList");
-
-      if (!state.promoCodes.length) {
-        wrap.innerHTML = `<div class="muted">Düzenlenecek promosyon yok.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = state.promoCodes.map(item => `
-        <div class="item">
-          <div class="item-head">
-            <h4>${escapeHtml(item.code || "KOD")}</h4>
-            <span class="status-pill ${item.active === false ? "no" : "ok"}">${item.active === false ? "pasif" : "aktif"}</span>
-          </div>
-
-          <div class="field">
-            <label>Kod</label>
-            <input type="text" data-code-name="${item.id}" value="${escapeHtml(item.code || item.id)}">
-          </div>
-
-          <div class="field">
-            <label>NovaCoin</label>
-            <input type="number" min="0" step="1" data-code-amount="${item.id}" value="${Number(item.amount || 0)}">
-          </div>
-
-          <div class="field">
-            <label>Kullanım Sayısı</label>
-            <input type="number" min="0" step="1" data-code-uses="${item.id}" value="${Number(item.remainingUses ?? 1)}">
-          </div>
-
-          <div class="field">
-            <label>
-              <input type="checkbox" data-code-active="${item.id}" ${item.active === false ? "" : "checked"} style="width:auto; margin-right:8px">
-              Aktif
-            </label>
-          </div>
-
-          <div class="row-actions">
-            <button class="btn" data-update-code="${item.id}">Güncelle</button>
-            <button class="ghost-btn" data-delete-code="${item.id}">Sil</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-update-code]").forEach(btn => {
-        btn.addEventListener("click", () => updatePromo(btn.dataset.updateCode));
-      });
-
-      wrap.querySelectorAll("[data-delete-code]").forEach(btn => {
-        btn.addEventListener("click", () => deletePromo(btn.dataset.deleteCode));
-      });
-    }
-
-    function renderAdminUses(){
-      const wrap = el("adminUseList");
-      const activeUses = state.useRequests.filter(x => String(x.status || "").toLowerCase() !== "kullanıldı");
-
-      if (!activeUses.length) {
-        wrap.innerHTML = `<div class="muted">Kullanım kaydı yok.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = activeUses.map(r => `
-        <div class="item">
-          <div class="item-head">
-            <h4>${escapeHtml(r.itemName || "Ürün")}</h4>
-            <span class="status-pill">${escapeHtml(translateStatus(r.status || "kullanılıyor"))}</span>
-          </div>
-          <p>Kullanıcı: ${escapeHtml(r.email || r.uid || "-")}</p>
-          <p>PK XD Adı: ${escapeHtml(r.pkName || "-")}</p>
-          <p>PK XD ID: ${escapeHtml(r.pkId || "-")}</p>
-          <p>Durum: ${escapeHtml(translateStatus(r.status || "kullanılıyor"))}</p>
-
-          <div class="field" style="margin-top:12px">
-            <label>Kullanıcıya bilgi</label>
-            <textarea data-use-msg="${r.id}">${escapeHtml(r.adminMessage || "9 saat içinde gelir.")}</textarea>
-          </div>
-
-          <div class="row-actions">
-            <button class="btn" data-send-use-msg="${r.id}">Bilgi Gönder</button>
-            <button class="ghost-btn" data-finish-use="${r.id}">Kullanıldı</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-send-use-msg]").forEach(btn => {
-        btn.addEventListener("click", () => sendUseMessage(btn.dataset.sendUseMsg));
-      });
-
-      wrap.querySelectorAll("[data-finish-use]").forEach(btn => {
-        btn.addEventListener("click", () => finishUse(btn.dataset.finishUse));
-      });
-    }
-
-    async function loadPublicStore(){
-      const qStore = query(collection(db, "petListings"), orderBy("createdAt", "desc"));
-      const unsub = onSnapshot(qStore, snap => {
-        state.store = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderStore();
-        if (state.isSpecial) {
-          renderAdminProducts();
+    function typeWriter(text, elementId) {
+        let i = 0;
+        const speed = 50;
+        const el = document.getElementById(elementId);
+        el.innerHTML = "";
+        function type() {
+            if (i < text.length) {
+                el.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            }
         }
-        renderEditProductSelect();
-      }, () => toast("Mağaza verisi okunamadı.", "error"));
-      addUnsub(unsub);
+        type();
     }
 
-    async function loadPromoCodes(){
-      const qPromo = query(collection(db, "promoCodes"), orderBy("createdAt", "desc"));
-      const unsub = onSnapshot(qPromo, snap => {
-        state.promoCodes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (state.isSpecial) renderAdminPromos();
-      }, () => toast("Promosyonlar okunamadı.", "error"));
-      addUnsub(unsub);
+    async function hashPassword(password) {
+        const data = new TextEncoder().encode(password);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
     }
 
-    async function loadUserData(uid){
-      const userRef = doc(db, "users", uid);
+    function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }
+    function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
 
-      const unsubProfile = onSnapshot(userRef, snap => {
-        state.profile = snap.exists() ? snap.data() : null;
-        updateTopbar();
-        renderHomeStats();
-        renderStore();
-      }, () => toast("Kullanıcı bilgisi okunamadı.", "error"));
-      addUnsub(unsubProfile);
-
-      const invQ = query(collection(db, "users", uid, "inventory"), orderBy("purchasedAt", "desc"));
-      const unsubInv = onSnapshot(invQ, snap => {
-        state.inventory = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderHomeStats();
-        renderInventory();
-      }, () => toast("Envanter okunamadı.", "error"));
-      addUnsub(unsubInv);
-
-      const reqQ = query(collection(db, "petRequests"), orderBy("createdAt", "desc"));
-      const unsubReq = onSnapshot(reqQ, snap => {
-        state.requests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderHomeStats();
-        renderRequests();
-        if (state.isSpecial) renderAdminRequests();
-      }, () => toast("Talepler okunamadı.", "error"));
-      addUnsub(unsubReq);
-
-      const useQ = query(collection(db, "useRequests"), orderBy("createdAt", "desc"));
-      const unsubUse = onSnapshot(useQ, snap => {
-        state.useRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderInventory();
-        renderUseRequests();
-        if (state.isSpecial) renderAdminUses();
-      }, () => toast("Kullanım kayıtları okunamadı.", "error"));
-      addUnsub(unsubUse);
+    function showMainScreen(name) {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('mainSection').classList.remove('hidden');
+        typeWriter(`Hoş geldin, ${name}`, "welcomeDisplay");
+        window.notify("Sisteme başarıyla bağlanıldı.", "success");
     }
 
-    async function ensureUserDoc(user, displayName = ""){
-      const ref = doc(db, "users", user.uid);
-      const snap = await getDoc(ref);
-
-      if (!snap.exists()) {
-        await setDoc(ref, {
-          uid: user.uid,
-          email: user.email || "",
-          displayName,
-          balance: 0,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-          role: "user"
-        });
-      } else if (displayName && !snap.data().displayName) {
-        await updateDoc(ref, {
-          displayName,
-          updatedAt: serverTimestamp()
-        });
-      }
-    }
-
-    async function saveUsernameMap(username, email, uid, displayName){
-      const key = username.trim().toLowerCase();
-      await setDoc(doc(db, "usernames", key), {
-        uid,
-        email,
-        displayName,
-        createdAt: serverTimestamp()
-      }, { merge: true });
-    }
-
-    function openBuyConfirm(itemId){
-      const item = state.store.find(x => x.id === itemId);
-      if (!item) return toast("Ürün bulunamadı.", "error");
-      state.pendingBuyId = itemId;
-      el("buyModalText").textContent = `${item.name} için satın alma onayı veriyor musun? Stok: ${Number(item.stock ?? 0)} • Fiyat: ${Number(item.price || 0)} NovaCoin`;
-      buyModal.classList.add("open");
-    }
-
-    function closeBuyConfirm(){
-      state.pendingBuyId = null;
-      buyModal.classList.remove("open");
-    }
-
-    function openUseModal(inventoryId){
-      const item = state.inventory.find(x => x.id === inventoryId);
-      if (!item) return toast("Ürün bulunamadı.", "error");
-
-      const existing = getUseRequestForInventory(inventoryId);
-      if (existing) return toast("Bu ürün zaten kullanılıyor.", "warning");
-
-      state.pendingUseItem = item;
-      el("usePkName").value = "";
-      el("usePkId").value = "";
-      useModal.classList.add("open");
-    }
-
-    function closeUseModal(){
-      state.pendingUseItem = null;
-      useModal.classList.remove("open");
-    }
-
-    async function buyItem(itemId){
-      if (!state.user) return;
-      const itemRef = doc(db, "petListings", itemId);
-      const userRef = doc(db, "users", state.user.uid);
-      const invRef = doc(collection(db, "users", state.user.uid, "inventory"));
-
-      try {
-        await runTransaction(db, async (tx) => {
-          const [itemSnap, userSnap] = await Promise.all([tx.get(itemRef), tx.get(userRef)]);
-          if (!itemSnap.exists()) throw new Error("Ürün bulunamadı.");
-          const item = itemSnap.data();
-          if (item.active === false) throw new Error("Ürün aktif değil.");
-
-          const stock = Number(item.stock ?? 0);
-          if (stock <= 0) throw new Error("Stok bitti.");
-
-          const balance = Number(userSnap.data()?.balance || 0);
-          const price = Number(item.price || 0);
-
-          if (balance < price) throw new Error("Yetersiz NovaCoin.");
-
-          tx.update(userRef, {
-            balance: balance - price,
-            updatedAt: serverTimestamp()
-          });
-
-          tx.update(itemRef, {
-            stock: stock - 1,
-            updatedAt: serverTimestamp()
-          });
-
-          tx.set(invRef, {
-            sourceId: itemId,
-            name: item.name || "",
-            description: item.description || "",
-            imageUrl: item.imageUrl || "",
-            price,
-            purchasedAt: serverTimestamp()
-          });
-        });
-
-        toast("Satın alma tamamlandı.", "success");
-      } catch (e) {
-        toast(e.message || "Satın alma başarısız.", "error");
-      }
-    }
-
-    function fileToDataURL(file){
-      return new Promise((resolve, reject) => {
-        if (!file) return resolve("");
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("Dosya okunamadı."));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function updateProduct(){
-      const selectedId = editProductSelect.value;
-      if (!selectedId) {
-        toast("Ürün seç.", "warning");
-        return;
-      }
-
-      const current = state.store.find(x => x.id === selectedId);
-      if (!current) {
-        toast("Ürün bulunamadı.", "error");
-        return;
-      }
-
-      const name = editProductName.value.trim() || current.name || "";
-      const description = editProductDesc.value.trim() || current.description || "";
-      const price = Number(editProductPrice.value || current.price || 0);
-      const stock = Number(editProductStock.value || current.stock || 0);
-      const active = editProductActive.checked;
-
-      if (!name || !description) {
-        toast("Alanları doldur.", "warning");
-        return;
-      }
-
-      try {
-        let imageUrl = current.imageUrl || "";
-        const file = editProductImage.files?.[0];
-        if (file) {
-          imageUrl = await fileToDataURL(file);
-        }
-
-        await updateDoc(doc(db, "petListings", selectedId), {
-          imageUrl,
-          name,
-          description,
-          price,
-          stock,
-          active,
-          updatedAt: serverTimestamp()
-        });
-
-        toast("Ürün güncellendi.", "success");
-      } catch (e) {
-        toast("Ürün güncellenemedi.", "error");
-      }
-    }
-
-    async function deleteProduct(productId){
-      try {
-        await deleteDoc(doc(db, "petListings", productId));
-        toast("Ürün silindi.", "success");
-      } catch (e) {
-        toast("Ürün silinemedi.", "error");
-      }
-    }
-
-    async function updatePromo(codeId){
-      const codeField = el(`codeName`).value.trim().toUpperCase();
-      const amount = Number(el(`codeAmount`).value || 0);
-      const uses = Number(el(`codeUses`).value || 1);
-
-      try {
-        await updateDoc(doc(db, "promoCodes", codeId), {
-          code: codeField || codeId,
-          amount,
-          remainingUses: uses,
-          active: true,
-          updatedAt: serverTimestamp()
-        });
-        toast("Promosyon güncellendi.", "success");
-      } catch (e) {
-        toast("Promosyon güncellenemedi.", "error");
-      }
-    }
-
-    async function deletePromo(codeId){
-      try {
-        await deleteDoc(doc(db, "promoCodes", codeId));
-        toast("Promosyon silindi.", "success");
-      } catch (e) {
-        toast("Promosyon silinemedi.", "error");
-      }
-    }
-
-    async function redeemPromo(codeRaw){
-      if (!state.user) return;
-      const code = String(codeRaw || "").trim().toUpperCase();
-      if (!code) return toast("Kod gir.", "warning");
-
-      const codeRef = doc(db, "promoCodes", code);
-      const claimRef = doc(db, "promoCodes", code, "claims", state.user.uid);
-      const userRef = doc(db, "users", state.user.uid);
-
-      try {
-        await runTransaction(db, async (tx) => {
-          const [codeSnap, claimSnap, userSnap] = await Promise.all([
-            tx.get(codeRef),
-            tx.get(claimRef),
-            tx.get(userRef)
-          ]);
-
-          if (!codeSnap.exists()) throw new Error("Kod bulunamadı.");
-          const data = codeSnap.data();
-          if (!data.active) throw new Error("Kod pasif.");
-          if (claimSnap.exists()) throw new Error("Kod zaten kullanılmış.");
-
-          const amount = Number(data.amount || 0);
-          const remaining = Number(data.remainingUses ?? 1);
-          if (amount <= 0) throw new Error("Kod ödülü geçersiz.");
-          if (remaining <= 0) throw new Error("Kod süresi dolmuş.");
-
-          const balance = Number(userSnap.data()?.balance || 0);
-
-          tx.set(claimRef, {
-            uid: state.user.uid,
-            code,
-            amount,
-            redeemedAt: serverTimestamp()
-          });
-
-          tx.update(codeRef, {
-            remainingUses: remaining - 1,
-            updatedAt: serverTimestamp()
-          });
-
-          tx.update(userRef, {
-            balance: balance + amount,
-            updatedAt: serverTimestamp()
-          });
-        });
-
-        toast("Kod başarıyla kullanıldı.", "success");
-      } catch (e) {
-        toast(e.message || "Kod kullanılamadı.", "error");
-      }
-    }
-
-    async function createTradeRequest(data){
-      if (!state.user) return;
-      try {
-        await addDoc(collection(db, "petRequests"), {
-          uid: state.user.uid,
-          email: state.user.email || "",
-          pkName: data.pkName,
-          pkId: data.pkId,
-          petName: data.petName,
-          note: data.note,
-          recommendedReward: Number(data.recommendedReward || 0),
-          status: "pending",
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        toast("Talebin gönderildi.", "success");
-      } catch (e) {
-        toast("Talep kaydedilemedi.", "error");
-      }
-    }
-
-    async function addProduct(data){
-      try {
-        let imageUrl = "";
-        if (data.file) {
-          imageUrl = await fileToDataURL(data.file);
-        }
-
-        await addDoc(collection(db, "petListings"), {
-          name: data.name,
-          description: data.description,
-          imageUrl,
-          price: Number(data.price || 0),
-          stock: Number(data.stock || 0),
-          active: true,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        toast("Ürün yayınlandı.", "success");
-      } catch (e) {
-        toast("Ürün eklenemedi.", "error");
-      }
-    }
-
-    async function createPromoCode(data){
-      const code = String(data.code || "").trim().toUpperCase();
-      if (!code) return;
-
-      try {
-        await setDoc(doc(db, "promoCodes", code), {
-          code,
-          amount: Number(data.amount || 0),
-          remainingUses: Number(data.uses || 1),
-          active: true,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-
-        toast("Kod oluşturuldu.", "success");
-      } catch (e) {
-        toast("Kod oluşturulamadı.", "error");
-      }
-    }
-
-    async function createUseRequest(data){
-      if (!state.user || !state.pendingUseItem) return;
-
-      const existing = getUseRequestForInventory(state.pendingUseItem.id);
-      if (existing) {
-        toast("Bu ürün zaten kullanılıyor.", "warning");
-        return;
-      }
-
-      try {
-        await addDoc(collection(db, "useRequests"), {
-          uid: state.user.uid,
-          email: state.user.email || "",
-          inventoryId: state.pendingUseItem.id,
-          sourceId: state.pendingUseItem.sourceId || "",
-          itemName: state.pendingUseItem.name || "",
-          itemImage: state.pendingUseItem.imageUrl || "",
-          pkName: data.pkName,
-          pkId: data.pkId,
-          status: "kullanılıyor",
-          adminMessage: "",
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        toast("kullanılıyor", "success");
-        closeUseModal();
-      } catch (e) {
-        toast("Kullanım talebi kaydedilemedi.", "error");
-      }
-    }
-
-    async function deleteUseRequest(useId){
-      if (!state.user) return;
-      try {
-        const snap = await getDoc(doc(db, "useRequests", useId));
-        if (!snap.exists()) {
-          toast("Kayıt bulunamadı.", "error");
-          return;
-        }
-        const data = snap.data();
-        if (data.uid !== state.user.uid) {
-          toast("Bu kayıt sana ait değil.", "error");
-          return;
-        }
-        await deleteDoc(doc(db, "useRequests", useId));
-        toast("Kullanım talebi silindi.", "success");
-      } catch (e) {
-        toast("Kullanım talebi silinemedi.", "error");
-      }
-    }
-
-    async function resolveRequest(requestId, status, amount){
-      const reqRef = doc(db, "petRequests", requestId);
-
-      try {
-        if (status === "reddedildi") {
-          await updateDoc(reqRef, {
-            status: "reddedildi",
-            updatedAt: serverTimestamp()
-          });
-          toast("Talep reddedildi.", "warning");
-          return;
-        }
-
-        await runTransaction(db, async (tx) => {
-          const reqSnap = await tx.get(reqRef);
-          if (!reqSnap.exists()) throw new Error("Talep bulunamadı.");
-
-          const req = reqSnap.data();
-          const userRef = doc(db, "users", req.uid);
-          const userSnap = await tx.get(userRef);
-          const balance = Number(userSnap.data()?.balance || 0);
-          const award = Math.max(0, Number(amount || 0));
-
-          tx.update(reqRef, {
-            status: "onaylandı",
-            awarded: award,
-            updatedAt: serverTimestamp()
-          });
-
-          tx.update(userRef, {
-            balance: balance + award,
-            updatedAt: serverTimestamp()
-          });
-        });
-
-        toast("Talep onaylandı.", "success");
-      } catch (e) {
-        toast(e.message || "İşlem yapılamadı.", "error");
-      }
-    }
-
-    async function deleteRequest(requestId){
-      if (!state.user) return;
-      try {
-        const reqSnap = await getDoc(doc(db, "petRequests", requestId));
-        if (!reqSnap.exists()) {
-          toast("Talep bulunamadı.", "error");
-          return;
-        }
-        const req = reqSnap.data();
-        if (req.uid !== state.user.uid) {
-          toast("Bu talep sana ait değil.", "error");
-          return;
-        }
-        await deleteDoc(doc(db, "petRequests", requestId));
-        toast("Talep silindi.", "success");
-      } catch (e) {
-        toast("Talep silinemedi.", "error");
-      }
-    }
-
-    async function sendUseMessage(useId){
-      const textarea = document.querySelector(`[data-use-msg="${useId}"]`);
-      const message = textarea?.value?.trim() || "9 saat içinde gelir.";
-
-      try {
-        await updateDoc(doc(db, "useRequests", useId), {
-          adminMessage: message,
-          status: "bilgi verildi",
-          updatedAt: serverTimestamp()
-        });
-        toast("Bilgi gönderildi.", "success");
-      } catch (e) {
-        toast("Bilgi gönderilemedi.", "error");
-      }
-    }
-
-    async function finishUse(useId){
-      const req = state.useRequests.find(x => x.id === useId);
-      if (!req) return toast("Kayıt bulunamadı.", "error");
-
-      try {
-        await runTransaction(db, async (tx) => {
-          const useRef = doc(db, "useRequests", useId);
-          const invRef = doc(db, "users", req.uid, "inventory", req.inventoryId);
-
-          const useSnap = await tx.get(useRef);
-          if (!useSnap.exists()) throw new Error("Kayıt bulunamadı.");
-
-          tx.delete(invRef);
-          tx.update(useRef, {
-            status: "kullanıldı",
-            updatedAt: serverTimestamp()
-          });
-        });
-
-        toast("Kullanıldı.", "success");
-      } catch (e) {
-        toast(e.message || "İşlem yapılamadı.", "error");
-      }
-    }
-
-    function enterSpecialMode(localUser = null){
-      sessionStorage.setItem("special_access", "1");
-      state.isSpecial = true;
-      controlTab.classList.remove("hidden");
-      specialAccessBtn.classList.add("hidden");
-
-      if (localUser) {
-        state.user = localUser;
-        state.profile = {
-          uid: localUser.uid,
-          displayName: localUser.displayName || "Bulut",
-          email: localUser.email || "",
-          balance: 0,
-          role: "special"
-        };
-      }
-
-      updateTopbar();
-    }
-
-    function exitSpecialMode(){
-      sessionStorage.removeItem("special_access");
-      state.isSpecial = false;
-      controlTab.classList.add("hidden");
-      specialAccessBtn.classList.remove("hidden");
-    }
-
-    function renderEditProductSelect(){
-      const current = editProductSelect.value;
-      editProductSelect.innerHTML = `<option value="">Ürün seç</option>` + state.store.map(item => `
-        <option value="${item.id}">${escapeHtml(item.name || "Ürün")}</option>
-      `).join("");
-      if (current && state.store.some(x => x.id === current)) {
-        editProductSelect.value = current;
-      }
-    }
-
-    function fillEditProductFields(productId){
-      const item = state.store.find(x => x.id === productId);
-      if (!item) return;
-
-      editProductName.value = item.name || "";
-      editProductDesc.value = item.description || "";
-      editProductPrice.value = Number(item.price || 0);
-      editProductStock.value = Number(item.stock ?? 0);
-      editProductActive.checked = item.active !== false;
-      editProductImage.value = "";
-    }
-
-    tabs.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        if (tab === "control" && !state.isSpecial) return;
-        if (tab !== "auth" && !state.user) {
-          toast("Önce giriş yap.", "warning");
-          return;
-        }
-        showSection(tab);
-      });
-    });
-
-    document.querySelectorAll("[data-jump]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.jump;
-        showSection(tab);
-      });
-    });
-
-    logoutBtn.addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-      } catch (e) {}
-      exitSpecialMode();
-      clearListeners();
-      state.user = null;
-      state.profile = null;
-      state.store = [];
-      state.inventory = [];
-      state.requests = [];
-      state.useRequests = [];
-      state.promoCodes = [];
-      updateTopbar();
-      showSection("auth");
-      toast("Çıkış yapıldı.", "success");
-    });
-
-    specialAccessBtn.addEventListener("click", () => {
-      specialModal.classList.add("open");
-    });
-
-    el("closeSpecialModal").addEventListener("click", () => specialModal.classList.remove("open"));
-    specialModal.addEventListener("click", (e) => {
-      if (e.target === specialModal) specialModal.classList.remove("open");
-    });
-
-    el("specialForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const u = el("specialUser").value.trim().toLowerCase();
-      const p = el("specialPass").value;
-
-      if (u === "bulut" && p === "Alper9119") {
-        enterSpecialMode(state.user);
-        specialModal.classList.remove("open");
-        toast("Özel erişim açıldı.", "success");
-        if (state.user) loadAdminRequests();
-      } else {
-        toast("Bilgiler yanlış.", "error");
-      }
-    });
-
-    el("closeBuyModal").addEventListener("click", closeBuyConfirm);
-    el("confirmBuyNo").addEventListener("click", closeBuyConfirm);
-    buyModal.addEventListener("click", (e) => {
-      if (e.target === buyModal) closeBuyConfirm();
-    });
-
-    el("confirmBuyYes").addEventListener("click", async () => {
-      const id = state.pendingBuyId;
-      closeBuyConfirm();
-      if (id) await buyItem(id);
-    });
-
-    el("closeUseModal").addEventListener("click", closeUseModal);
-    el("cancelUseBtn").addEventListener("click", closeUseModal);
-    useModal.addEventListener("click", (e) => {
-      if (e.target === useModal) closeUseModal();
-    });
-
-    el("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const username = el("loginUsername").value.trim().toLowerCase();
-      const password = el("loginPassword").value;
-
-      try {
-        const specialMatch = username === "bulut" && password === "Alper9119";
-        if (specialMatch) {
-          enterSpecialMode({
-            uid: "special-bulut",
-            email: "bulut@local",
-            displayName: "Bulut"
-          });
-        }
-
-        const mapSnap = await getDoc(doc(db, "usernames", username));
-
-        if (!mapSnap.exists()) {
-          if (specialMatch) {
-            toast("Özel giriş açıldı.", "success");
-            await loadPublicStore();
-            await loadPromoCodes();
-            await loadUserData("special-bulut");
-            await loadAdminRequests();
-            showSection("home");
+    window.registerUser = async () => {
+        const name = document.getElementById('userName').value.trim();
+        const username = document.getElementById('userLogin').value.trim();
+        const password = document.getElementById('userPassword').value;
+
+        if (!name || !username || !password) {
+            window.notify("Eksik veri girişi yapıldı!", "error");
             return;
-          }
-          toast("Kullanıcı bulunamadı.", "error");
-          return;
         }
 
-        const mappedEmail = mapSnap.data().email;
-        await signInWithEmailAndPassword(auth, mappedEmail, password);
-        toast("Giriş başarılı.", "success");
-      } catch (err) {
-        if (username === "bulut" && password === "Alper9119") {
-          toast("Özel giriş açıldı.", "success");
-          showSection("home");
-          return;
+        const users = getUsers();
+        const exists = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+
+        if (exists) {
+            window.notify("Bu kullanıcı adı zaten mevcut.", "error");
+            return;
         }
-        toast("Giriş başarısız.", "error");
-      }
-    });
 
-    el("registerForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = el("registerName").value.trim();
-      const email = el("registerEmail").value.trim();
-      const password = el("registerPassword").value;
+        const passHash = await hashPassword(password);
+        users.push({ name, username, passHash });
+        saveUsers(users);
 
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await ensureUserDoc(cred.user, name);
-        await saveUsernameMap(name, email, cred.user.uid, name);
-        toast("Hesap oluşturuldu.", "success");
-      } catch (err) {
-        toast("Kayıt yapılamadı.", "error");
-      }
-    });
+        currentUser = { name, username };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        showMainScreen(name);
+    };
 
-    el("promoForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await redeemPromo(el("promoCode").value);
-      el("promoCode").value = "";
-    });
+    window.loginUser = async () => {
+        const username = document.getElementById('userLogin').value.trim();
+        const password = document.getElementById('userPassword').value;
 
-    el("tradeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await createTradeRequest({
-        pkName: el("tradePkName").value.trim(),
-        pkId: el("tradePkId").value.trim(),
-        petName: el("tradePetName").value.trim(),
-        note: el("tradeNote").value.trim(),
-        recommendedReward: Number(el("tradeReward").value || 0)
-      });
-      e.target.reset();
-      el("tradeReward").value = 0;
-    });
+        if (!username || !password) {
+            window.notify("Giriş bilgileri eksik!", "error");
+            return;
+        }
 
-    el("productForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await addProduct({
-        file: el("productImage").files?.[0] || null,
-        name: el("productName").value.trim(),
-        description: el("productDesc").value.trim(),
-        price: Number(el("productPrice").value || 0),
-        stock: Number(el("productStock").value || 0)
-      });
-      e.target.reset();
-      el("productStock").value = 1;
-    });
+        const users = getUsers();
+        const passHash = await hashPassword(password);
+        const found = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.passHash === passHash);
 
-    el("codeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await createPromoCode({
-        code: el("codeName").value.trim(),
-        amount: Number(el("codeAmount").value || 0),
-        uses: Number(el("codeUses").value || 1)
-      });
-      e.target.reset();
-    });
+        if (!found) {
+            window.notify("Kimlik doğrulama başarısız.", "error");
+            return;
+        }
 
-    editProductSelect.addEventListener("change", () => {
-      if (!editProductSelect.value) {
-        editProductImage.value = "";
-        editProductName.value = "";
-        editProductDesc.value = "";
-        editProductPrice.value = "";
-        editProductStock.value = "";
-        editProductActive.checked = true;
-        return;
-      }
-      fillEditProductFields(editProductSelect.value);
-    });
+        currentUser = { name: found.name, username: found.username };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        showMainScreen(found.name);
+    };
 
-    saveEditedProduct.addEventListener("click", async () => {
-      await updateProduct();
-    });
+    window.logoutUser = () => {
+        localStorage.removeItem(SESSION_KEY);
+        currentUser = null;
+        document.getElementById('mainSection').classList.add('hidden');
+        document.getElementById('loginSection').classList.remove('hidden');
+        document.getElementById('adminSection').style.display = 'none';
+        document.getElementById('rewardBox').style.display = 'none';
+        window.notify("Oturum kapatıldı.");
+        typeWriter("Lütfen kimliğinizi doğrulayın...", "welcomeDisplay");
+    };
 
-    resetEditedProduct.addEventListener("click", () => {
-      editProductSelect.value = "";
-      editProductImage.value = "";
-      editProductName.value = "";
-      editProductDesc.value = "";
-      editProductPrice.value = "";
-      editProductStock.value = "";
-      editProductActive.checked = true;
-    });
+    // --- TEK KULLANIMLIK SİSTEM GÜNCELLEMESİ ---
+    window.verifyCode = async () => {
+        const input = document.getElementById('promoCode').value.trim();
+        if (!input) {
+            window.notify("Boş kod girişi!", "error");
+            return;
+        }
 
-    el("useForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await createUseRequest({
-        pkName: el("usePkName").value.trim(),
-        pkId: el("usePkId").value.trim()
-      });
-      e.target.reset();
-    });
+        if (input === "9119alper") {
+            document.getElementById('adminSection').style.display = 'block';
+            document.getElementById('rewardBox').style.display = 'none';
+            window.notify("Yönetici yetkileri tanımlandı.", "success");
+            loadAdminList();
+            loadUsedCodes();
+            return;
+        }
 
-    onAuthStateChanged(auth, async (user) => {
-      clearListeners();
+        const q = query(collection(db, "promos"), where("code", "==", input));
+        const snap = await getDocs(q);
 
-      if (!user && state.isSpecial) {
-        state.user = {
-          uid: "special-bulut",
-          email: "bulut@local",
-          displayName: "Bulut"
-        };
-        state.profile = {
-          uid: "special-bulut",
-          email: "bulut@local",
-          displayName: "Bulut",
-          balance: 0,
-          role: "special"
-        };
-        updateTopbar();
-        renderHomeStats();
-        await loadPublicStore();
-        await loadPromoCodes();
-        await loadUserData("special-bulut");
-        await loadAdminRequests();
-        showSection("home");
-        return;
-      }
+        if (!snap.empty) {
+            const codeDoc = snap.docs[0];
+            const data = codeDoc.data();
 
-      state.user = user || null;
-      state.profile = null;
-      state.inventory = [];
-      state.requests = [];
-      state.useRequests = [];
-      state.promoCodes = [];
-      updateTopbar();
-      renderHomeStats();
-      renderStore();
-      renderInventory();
-      renderRequests();
-      renderUseRequests();
+            // Ödülü göster
+            document.getElementById('rewardText').innerText = data.reward;
+            document.getElementById('rewardBox').style.display = 'block';
+            window.notify("Kod başarıyla çalıştırıldı!", "success");
 
-      if (!user) {
-        showSection("auth");
-        return;
-      }
+            // Kullanılan kodlar listesine ekle
+            await addDoc(collection(db, "usedCodes"), {
+                code: input,
+                reward: data.reward,
+                user: currentUser ? currentUser.name : "Bilinmiyor",
+                usedAt: Date.now()
+            });
 
-      await ensureUserDoc(user);
-      updateTopbar();
-      await loadPublicStore();
-      await loadPromoCodes();
-      await loadUserData(user.uid);
-      if (state.isSpecial) await loadAdminRequests();
-      showSection("home");
-    });
+            // KODU OTOMATİK SİL (Tek kullanımlık mantığı)
+            await deleteDoc(doc(db, "promos", codeDoc.id));
+            
+        } else {
+            window.notify("SİSTEM HATASI: Geçersiz Kod!", "error");
+        }
+    };
 
-    async function loadAdminRequests(){
-      if (!state.user || !state.isSpecial) return;
-      const qReq = query(collection(db, "petRequests"), where("status", "==", "pending"), orderBy("createdAt", "desc"));
-      const unsub = onSnapshot(qReq, snap => {
-        const pending = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const others = state.requests.filter(x => String(x.status || "pending").toLowerCase() !== "pending");
-        state.requests = [...pending, ...others];
-        renderAdminRequests();
-      }, () => toast("Özel alan verisi okunamadı.", "error"));
-      addUnsub(unsub);
+    window.saveToFirebase = async () => {
+        const c = document.getElementById('adminNewCode').value.trim();
+        const r = document.getElementById('adminNewReward').value.trim();
+        if (!c || !r) return window.notify("Admin: Eksik veri!", "error");
+
+        await addDoc(collection(db, "promos"), { code: c, reward: r });
+        window.notify("Yeni veri veritabanına işlendi.");
+        document.getElementById('adminNewCode').value = "";
+        document.getElementById('adminNewReward').value = "";
+        loadAdminList();
+    };
+
+    async function loadAdminList() {
+        const list = document.getElementById('promoList');
+        list.innerHTML = "Veriler çekiliyor...";
+        const snap = await getDocs(collection(db, "promos"));
+        list.innerHTML = snap.empty ? "<div style='color:#aaa;'>Henüz aktif promo kod yok.</div>" : "";
+        snap.forEach(d => {
+            const data = d.data();
+            list.innerHTML += `
+                <div class="promo-list-item">
+                    <span><b>${data.code}</b> > ${data.reward}</span>
+                    <button class="del-btn" onclick="deletePromo('${d.id}')">SİL</button>
+                </div>`;
+        });
     }
 
-    loadPublicStore();
-    loadPromoCodes();
-    updateTopbar();
-    renderHomeStats();
-  </script>
+    async function loadUsedCodes() {
+        const list = document.getElementById('usedCodeList');
+        list.innerHTML = "Kullanım kayıtları çekiliyor...";
+        const snap = await getDocs(collection(db, "usedCodes"));
+        list.innerHTML = snap.empty ? "<div style='color:#aaa;'>Henüz kullanılan kod yok.</div>" : "";
+        snap.forEach(d => {
+            const data = d.data();
+            const date = data.usedAt ? new Date(data.usedAt).toLocaleString('tr-TR') : "Tarih yok";
+            list.innerHTML += `
+                <div class="promo-list-item" style="flex-direction: column; align-items: flex-start;">
+                    <span><b>${data.code}</b> > ${data.reward}</span>
+                    <span class="mini-text">Kullanan: ${data.user} | ${date}</span>
+                </div>`;
+        });
+    }
+
+    window.deletePromo = async (id) => {
+        await deleteDoc(doc(db, "promos", id));
+        window.notify("Veri silindi.", "error");
+        loadAdminList();
+    };
+</script>
+
 </body>
 </html>
